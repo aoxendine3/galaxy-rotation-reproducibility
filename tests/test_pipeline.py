@@ -9,7 +9,13 @@ import numpy as np
 import pandas as pd
 import pytest
 from src.preprocess import load_rotation_data
-from src.model_fit import perform_fit, nfw_velocity, generate_plots
+from src.model_fit import (
+    perform_fit,
+    nfw_velocity,
+    burkert_velocity,
+    run_comparative_analysis,
+    generate_plots,
+)
 
 # Calculate canonical project root folder path
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -70,6 +76,26 @@ def test_fit_rotation_curve_precision():
     
     assert len(v_fit) == 73
     assert len(residuals) == 73
+
+    # Verify diagnostics_out surfaces model-inadequacy warning (chi2_nu = 10.01 > 2.0)
+    diags = []
+    perform_fit(df, diagnostics_out=diags)
+    assert any("reduced chi^2 = 10.01" in w for w in diags)
+    assert any("normality" in w.lower() for w in diags)
+
+
+def test_burkert_and_comparative_analysis():
+    v_b = burkert_velocity(10.0, 4.0, 0.05)
+    assert v_b > 0 and not np.isnan(v_b)
+
+    csv_path = get_repo_path("data/sparc_ngc2403.csv")
+    df = pd.read_csv(csv_path)
+    comp = run_comparative_analysis(df)
+    assert np.isclose(comp["nfw"]["reduced_chi2"], 10.0125, rtol=1e-3)
+    assert np.isclose(comp["burkert"]["reduced_chi2"], 24.5402, rtol=1e-3)
+    assert comp["delta_bic_nfw_minus_burkert"] < 0
+    assert len(comp["p0_sensitivity"]) == 4
+    assert len(comp["upsilon_disk_sensitivity"]) == 3
 
 def test_figure_generation_and_existence(tmp_path):
     csv_path = get_repo_path("data/sparc_ngc2403.csv")

@@ -32,10 +32,12 @@ def test_generate_plots_permission_error(tmp_path):
     os.chmod(readonly_dir, 0o755)
 
 def test_generate_plots_nan_data(tmp_path):
-    """Provide NaN values in the DataFrame and ensure generate_plots handles them gracefully."""
+    """Provide NaN values in the DataFrame and ensure perform_fit and generate_plots reject them cleanly."""
     df = get_dummy_df()
-    df.loc[2, 'v_disk'] = np.nan
     popt, _, _, _, _ = perform_fit(df)
+    df.loc[2, 'v_disk'] = np.nan
+    with pytest.raises(ValueError):
+        perform_fit(df)
     fit_path = tmp_path / "fit_nan.jpg"
     res_path = tmp_path / "res_nan.jpg"
     with pytest.raises(ValueError):

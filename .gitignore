@@ -18,6 +18,7 @@ __pycache__/
 # Generated figures (are produced fresh from data, not tracked)
 figures/*.jpg
 figures/*.png
+figures/*.json
 
 # Data files (can be regenerated via scripts/download_data.py)
 # NOTE: data/sparc_ngc2403.csv is intentionally tracked in the repository.
